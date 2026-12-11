@@ -8,6 +8,7 @@ extern uint32_t _edata ;
 extern uint32_t _sbss ;
 extern uint32_t _ebss ;
 extern uint32_t _estack ;
+extern uint32_t _sidata ;
 
 
 void Reset_Handler();
@@ -104,6 +105,8 @@ void QuadSPI_IRQHandler() __attribute__((alias("Default_handler")));           	
 void HDMI_CEC_IRQHandler() __attribute__((alias("Default_handler")));          			/* HDMI-CEC global interrupt                                          */
 void SPDIF_Rx_IRQHandler() __attribute__((alias("Default_handler")));          			/* SPDIF-Rx global interrupt                                          */
 void FMPI2C1_IRQHandler() __attribute__((alias("Default_handler")));           			/* FMPI2C1 event interrupt */
+
+
 uint32_t vectors[] __attribute__((section(".isr_vector")))={
 	(uint32_t) &_estack,
 	(uint32_t)&Reset_Handler,
@@ -218,3 +221,27 @@ uint32_t vectors[] __attribute__((section(".isr_vector")))={
   	(uint32_t)&SPDIF_Rx_IRQHandler,          			/* SPDIF-Rx global interrupt                                          */
   	(uint32_t)&FMPI2C1_IRQHandler,           			/* FMPI2C1 event interrupt */
 };
+
+
+void Default_handler(){
+    while(1) ;
+}
+
+void Reset_Handler(){
+ uint32_t *src = &_sidata ;
+ uint32_t *dst = &_sdata ;
+    while(dst < &_edata){
+      *dst = *src ;
+      dst ++ ;
+      src ++ ;
+    }
+    dst = &_sbss ;
+    while(dst < &_ebss){
+      *dst = 0 ;
+      dst ++ ;
+    }
+
+ main();
+
+}
+
